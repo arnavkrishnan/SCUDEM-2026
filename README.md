@@ -1,4 +1,4 @@
-# scudem-2026
+# SCUDEM-2026
 
 Model code and slides for SCUDEM XI 2026, Problem A (Pediatric Prosthetics), by
 Sivamurugan Velmurugan, Arnav Krishnan and Prithvi Ram (Team 26028; coach Padmanabhan
