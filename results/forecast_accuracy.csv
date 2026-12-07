@@ -1,0 +1,16 @@
+level,fit_age,n,mae_months,coverage_80
+sex + height at fitting,5,93,1.43,0.495
+sex + height at fitting,7,93,1.47,0.613
+sex + height at fitting,9,93,1.71,0.785
+sex + height at fitting,11,93,2.58,0.645
+sex + height at fitting,13,93,6.53,0.731
+growth history,5,93,1.45,0.398
+growth history,7,93,1.54,0.581
+growth history,9,93,1.73,0.742
+growth history,11,93,2.72,0.527
+growth history,13,93,4.62,0.677
+history + 6 months at home,5,93,1.43,0.398
+history + 6 months at home,7,93,1.50,0.591
+history + 6 months at home,9,93,1.69,0.720
+history + 6 months at home,11,93,2.49,0.516
+history + 6 months at home,13,93,3.74,0.720

@@ -1,0 +1,8 @@
+quantity,boys,girls
+n,6341,6194
+alpha_logM,0.6925,0.6716
+beta_logH,-0.7981,-0.8272
+peak_rate_age_nhanes,9.99,8.715
+peak_rate_age_ci_lo,9.534,7.602
+peak_rate_age_ci_hi,11.01,10.02
+peak_rate_age_model,11.05,9.6

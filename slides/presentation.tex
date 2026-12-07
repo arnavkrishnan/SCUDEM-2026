@@ -1,0 +1,323 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{SCUDEM}
+\usepackage[nothm,nosetup]{evan}
+\usepackage{booktabs,array}
+\usepackage[normalem]{ulem}
+\usepackage[backend=biber,style=numeric,sorting=none,doi=false]{biblatex}
+\addbibresource{refs.bib}
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\renewcommand*{\bibfont}{\small}
+\DeclareBibliographyCategory{first}
+\addtocategory{first}{Ghidini2025,PreeceBaines1978,Kuczmarski2002}
+\graphicspath{{figures/}}
+
+\newcommand{\fig}[2][\linewidth]{\begin{center}\includegraphics[width=#1]{#2}\end{center}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\title{Pediatric Prosthetics}
+\author[Sivamurugan Velmurugan \\ Arnav Krishnan \\ Prithvi Ram]{\small
+  Sivamurugan Velmurugan, North Carolina School of Science and Mathematics, Durham, North Carolina, USA \\
+  Arnav Krishnan, Los Altos High School, Los Altos, California, USA \\
+  Prithvi Ram, Montgomery Blair High School, Silver Spring, Maryland, USA \\[0.5em]
+  Coach: Dr.\ Padmanabhan Seshaiyer, Department of Mathematical Sciences, \\
+  George Mason University, Fairfax, Virginia, USA}
+\institute{Problem A: Pediatric Prosthetics \\ Team \#26028}
+\date{}
+\maketitle
+
+\section{Problem}
+\begin{frame}
+  \frametitle{Problem Statement}
+  When a child receives a prosthetic, their arm continues to grow, but the prosthetic socket
+  on it does not. We will:
+  \begin{itemize}
+    \item Model the forces involved in multiple planar lifting actions
+    \item Describe how the arm-socket interface changes as the child grows
+    \item Find if there is a point where this change is significant
+    \item Describe the effects on the rest of the musculoskeletal system
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Approach}
+  \begin{enumerate}
+    \item Simplest model: Model growth using an ODE, find pressure on socket for a simple
+          lifting action
+    \item Further Development: Add 3 more actions, inverse dynamics, and nonlinear soft
+          tissue contact
+    \item Check against data/experimental results
+      \begin{enumerate}
+        \item NHANES: arm girth of 12,535 children
+        \item Berkeley Growth Study: 93 growth curves
+        \item Ghidini et al.\ 2025: 62 pediatric prosthetic casefiles
+      \end{enumerate}
+    \item Apply: what this means for fitting and refitting sockets
+  \end{enumerate}
+\end{frame}
+
+\section{Model}
+\begin{frame}
+  \frametitle{Growth Modeling}
+  \vspace{-0.8em}
+  {\small\[ \frac{dH}{dt}=s(t)\,(h_1-H) \qquad
+     s(t)=\frac{s_0e^{s_0(t-\theta)}+s_1e^{s_1(t-\theta)}}{e^{s_0(t-\theta)}+e^{s_1(t-\theta)}} \qquad
+     H=h_1-\frac{2(h_1-h_\theta)}{e^{s_0(t-\theta)}+e^{s_1(t-\theta)}} \]}
+  \begin{columns}[c]
+    \column{0.57\linewidth}
+    \footnotesize
+    \begin{itemize}
+      \item We use the Preece-Baines model for height growth.
+        \begin{itemize}
+          \item $\theta$ is year of growth spurt, $s_0$ is base growth rate, $s_1$ is spurt
+                growth rate, $h_1$ is adult height
+        \end{itemize}
+      \item ODE can be solved exactly
+      \item Model fits CDC medians to 0.5 cm
+      \item We get the mass from CDC BMI-for-age, and define our limb girth as
+    \end{itemize}
+    \[ M=\mathrm{BMI}\cdot H^2 \qquad R\propto M^{\alpha}H^{\beta} \]
+    \column{0.43\linewidth}
+    \includegraphics[width=\linewidth]{height}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Lifting Tasks}
+  \vspace{-0.4em}
+  \fig[0.78\linewidth]{tasks}
+  \vspace{-0.9em}
+  \footnotesize
+  \begin{columns}[t]
+    \column{0.4\linewidth}
+    \begin{itemize}
+      \item Holding a 1 kg object
+      \item Curling an object: from $10^\circ$ to $140^\circ$
+      \item Moving an object from a table to a shelf
+      \item Carrying a bag
+    \end{itemize}
+    \column{0.6\linewidth}
+    \begin{itemize}
+      \item Our forces and moments are given by the following equations
+        \begin{itemize}
+          \item Derivation: given the motion for these tasks, we can apply Newton's laws to
+                the prosthesis and object about the elbow to get our force and moment/torque.
+        \end{itemize}
+    \end{itemize}
+  \end{columns}
+  \[ \mathbf F=\sum_i m_i(\mathbf a_i-\mathbf g), \qquad
+     M_O=\sum_i(\mathbf r_i-\mathbf r_O)\times m_i(\mathbf a_i-\mathbf g)+I_i\ddot\varphi_i \]
+\end{frame}
+
+\begin{frame}
+  \frametitle{Socket Dynamics}
+  \begin{columns}[c]
+    \column{0.55\linewidth}
+    \footnotesize
+    \begin{itemize}
+      \item After fitting year $t_f$ we assume socket radius is frozen at
+            $R_s=(1-\varepsilon_0)R(t_f)$
+      \item Further girth growth will squeeze against socket
+        \begin{itemize}
+          \item Squeeze amount is $\delta=R(t)-R_s$
+        \end{itemize}
+      \item Soft tissue gets stiffer the more it is squeezed
+      \item When lifting, the object mass will tilt socket: one side of the socket will press
+            harder, and the other side may lose contact.
+      \item A socket is deemed as failing when any pressure or length mismatch exceeds a set
+            tolerance
+      \item We use this equation for our pressure, based on contact width and limb length:
+    \end{itemize}
+    \column{0.45\linewidth}
+    \includegraphics[width=\linewidth]{pressure}
+    \[ p=p_{\text{fit}}+\frac{V}{w\ell}+\frac{6M}{w\ell^2}+p_{\text{end}} \]
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Socket Failure Criteria}
+  \small
+  A socket fails when \uline{any} criteria goes past its tolerance. The time until this
+  happens is our \textbf{socket life}.
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{L{0.16\linewidth}L{0.56\linewidth}l}
+    \toprule
+    Criteria & Meaning & Initial Tolerances \\
+    \midrule
+    Tightness & Sides of the limb continually squeezed & 25 kPa \\
+    Peak Tightness & Sides of the limb squeezed during an action/lift & 100 kPa \\
+    End Pressure & The tip of the limb pressing on the bottom of the socket & 40 kPa \\
+    Length & Prosthetic arm being shorter than the other arm & 3 cm \\
+    Slipping & The pulling \uline{along} the arm (e.g., like a hanging bag) is more than friction & N/A \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Slip is the force pulling the socket \uline{along} the arm (e.g., like a hanging bag), which
+  can only be held on by friction, at most $\mu$ times total pressure force $N$ on the walls.
+  When $|F_{\text{ax}}|/\mu N>1$, the socket will slide off the hand (a looser socket will have
+  a smaller $N$, slipping easier).
+\end{frame}
+
+\section{Results}
+\begin{frame}
+  \frametitle{Socket Failing}
+  \vspace{-0.4em}
+  \fig[0.97\linewidth]{service_life}
+  \vspace{-0.8em}
+  \small
+  \begin{itemize}
+    \item Socket fail condition is due to sustained wall pressure (tightness) at nearly all ages
+    \item Shortest socket life is just before puberty: boys at age 10, and girls at age 8.5
+      \begin{itemize}
+        \item This is an intuitive result!
+      \end{itemize}
+    \item Failure condition is same for both boys and girls
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{The Substantial Change}
+  \begin{columns}[c]
+    \column{0.47\linewidth}
+    \includegraphics[width=\linewidth]{girth_rate}
+    \column{0.53\linewidth}
+    \footnotesize Arm girth from NHANES (solid) vs.\ our own model (dashed):
+    \begin{center}
+    \footnotesize
+    \begin{tabular}{lL{0.3\linewidth}l}
+      \toprule
+       & Fastest Girth Growth & Height Spurt \\
+      \midrule
+      Boys  & 10 years  & 13.2 years \\
+      Girls & 8.7 years & 11.1 years \\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+    \footnotesize
+    \begin{itemize}
+      \item Girth follows \textbf{weight}, not \textbf{height}
+            \[ C\propto M^{0.69}H^{-0.80} \]
+      \item The big change comes about \textbf{3 years before} the height spurt
+      \item If we only consider height, we react too late!
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Effect on the Rest of the Body}
+  \footnotesize
+  In order to keep socket pressure within acceptance limits for comfort, children might adjust
+  their posture when doing actions. We consider the prosthetics' effect on the rest of the body:
+  \vspace{-0.3em}
+  \fig[0.72\linewidth]{back}
+  \vspace{-0.6em}
+  \begin{itemize}
+    \item A 2 kg lift from a table to a shelf, using the posture with the \textbf{least muscle
+          effort} that still keeps our socket pressure \textbf{within acceptable limits}
+    \item For an outgrown socket, we can see \textbf{more leaning}, and about \textbf{30\% more
+          low-back load}
+    \item After about 3.5 years, there is \textbf{no posture} that can keep the pressure within
+          our limits
+  \end{itemize}
+\end{frame}
+
+\section{Validation}
+\begin{frame}
+  \frametitle{Fitting to Data}
+  Ghidini et al.\ 2025 (Cambodia) replaced sockets every 16.4 $\pm$ 9.9 months. Prosthetists
+  made the sockets slightly loose, filling them with cotton socks, which are removed as the
+  child grows.
+  \begin{center}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    & Socket Life \\
+    \midrule
+    Clinical Records & 16.4 $\pm$ 9.9 months \\
+    Our Model (Initial Tolerances) & 35 $\pm$ 12 months \\
+    Our Model (Matched Tolerances) & 16.5 $\pm$ 9.9 months \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \small
+  \begin{itemize}
+    \item With our initial tolerances, the predicted socket life was too long by about 2 times
+    \item When matching the clinic, we used 10 kPa lower pressure limit and 1.4 cm length limit
+    \item A snug socket starts near the 10 kPa limit on day one, which is why clinics make them
+          loose (and fill the gap with socks, for instance).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Implications}
+  \begin{itemize}
+    \item Check the fit closely from about age 8 (girls) and 9 (boys) until puberty
+    \item Track \uline{weight}, not just height
+    \item Build a socket a few `sock-layers' oversize, removing socks as the child grows
+    \item Build the prosthetic forearm about 1 cm long, so the child can grow into it
+  \end{itemize}
+  Considering \textbf{93 real growth curves} (Berkeley Growth Study), from ages 4 to 16:
+  \begin{center}
+  \small
+  \begin{tabular}{L{0.48\linewidth}l}
+    \toprule
+    Socket Design & Sockets Needed to Meet Criteria \\
+    \midrule
+    Snug Socket Fitting & 45 \\
+    Snug Sockets with 2 Sock Layers (Clinical Practice) & 11 \\
+    2 Sock Layers and a 1.2 cm Long Forearm & 7 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\section{Conclusion}
+\begin{frame}
+  \frametitle{Final Conclusions}
+  \begin{itemize}
+    \item Sockets fail our comfortability criteria from tightness, and last for the shortest
+          amount of time when made right before puberty
+    \item Substantial changes in limb girth growth happen at around ages 9 and 10 for girls and
+          boys respectively, about 3 years before their growth spurt
+    \item Outgrown sockets shift kids' load from lifting to their lower backs
+    \item Matched to clinical data, our model gives the same socket life as the clinic
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Model Limitations}
+  \small
+  Our model started from basic mechanics: growth equations, simple sockets, and Newton's laws
+  of motion. Even then, it can predict real-world behavior, reproducing both the
+  \textbf{average and spread} of \textbf{\textit{real} clinical replacement times}. It explains
+  why using slightly loose sockets is beneficial for children, and we've applied it to
+  \textbf{\textit{real} growth data}. However, \uline{the model still has some limitations:}
+  \begin{itemize}
+    \item Clinical data was for lower limb (leg) prosthetics, not arm prosthetics
+    \item Data was only from one country (Cambodia)
+    \item The Berkeley study used children born in 1928 -- not necessarily representative of
+          present
+    \item Strictly planar model and cylindrical socket assumption -- not exact
+    \item We don't consider daily swelling or slow tissue changes
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[t]
+  \frametitle{References I}
+  \nocite{*}
+  \printbibliography[heading=none,category=first]
+\end{frame}
+
+\begin{frame}[t]
+  \frametitle{References II}
+  \printbibliography[heading=none,notcategory=first]
+\end{frame}
+
+\begin{frame}
+  \centering
+  {\Huge Thank You!}
+\end{frame}
+
+\end{document}
