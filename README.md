@@ -1,8 +1,6 @@
 # SCUDEM-2026
 
-Model code and slides for SCUDEM XI 2026, Problem A (Pediatric Prosthetics), by
-Sivamurugan Velmurugan, Arnav Krishnan and Prithvi Ram (Team 26028; coach Padmanabhan
-Seshaiyer).
+Code & slides for SCUDEM XI 2026 Problem A.
 
 ## Setup
 
@@ -13,9 +11,7 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-`run_all.py` runs the tests and writes every figure to `figures/` and every table to
-`results/`. The slow steps (optimal lift, calibration cohort and growth forecasts) take
-several minutes the first time and are then cached in `results/`.
+Slow steps (optimal lift, calibration) are cached in `results/`.
 
 ## Model
 
@@ -47,9 +43,14 @@ several minutes the first time and are then cached in `results/`.
 
 ## Slides
 
-`slides/presentation.pdf` is the presentation. To rebuild it, run `python
-slides/make_figures.py` after `run_all.py`, then compile `slides/presentation.tex` with
-`latexmk -pdf`.
+`slides/presentation.pdf` is the presentation. After running `run_all.py`, run
+
+```sh
+python slides/make_figures.py
+cd slides && latexmk -pdf presentation.tex
+```
+
+The compiled PDF is already in the repo, so this is only needed to rebuild it.
 
 ## Data
 
